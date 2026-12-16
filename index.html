@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MilestoneEscrow — evidence-graded escrow on GenLayer</title>
+  <meta name="description" content="Lock GEN against an acceptance checklist. GenLayer validators fetch the evidence, grade every criterion, and consensus decides the payout." />
+  <script type="module" crossorigin src="./assets/index-BcN8RGn4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-EcqN27QX.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="brand"><span class="logo">⬡</span> MilestoneEscrow</div>
+    <div class="nav-right">
+      <span class="badge badge-testnet">Studio testnet · chain 61999</span>
+      <button id="connectBtn" class="btn btn-ghost">Connect wallet</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Built on GenLayer Intelligent Contracts</p>
+      <h1>Escrow that reads the evidence.</h1>
+      <p class="lede">
+        A funder locks GEN against an itemised acceptance checklist. The claimant submits a
+        public evidence URL. GenLayer validators independently fetch that evidence and grade
+        every criterion PASS/FAIL — consensus on the grade, not on wording — and the agreed
+        score releases funds by deterministic payout bands.
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num" id="statCount">…</span><span class="stat-label">milestones on-chain</span></div>
+        <div class="stat"><span class="stat-num">80%</span><span class="stat-label">validator verdict agreement</span></div>
+        <div class="stat"><span class="stat-num">±15</span><span class="stat-label">score tolerance</span></div>
+        <div class="stat"><span class="stat-num">1</span><span class="stat-label">dispute round, either party</span></div>
+      </div>
+      <p class="contract-line">
+        Contract
+        <a href="https://explorer-studio.genlayer.com/address/0xc7E39D7Ac6C70330Dfa1be446F9B6DEFDB68b497" target="_blank" rel="noreferrer">0xc7E39D7A…68b497 ↗</a>
+        · <a href="https://github.com/xbit89/genlayer-milestone-escrow" target="_blank" rel="noreferrer">Source on GitHub ↗</a>
+        · testnet only, no real funds
+      </p>
+    </section>
+
+    <section class="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step"><span class="step-n">1</span><h3>Fund + checklist</h3><p>The funder locks GEN and writes 1–10 checkable acceptance criteria, a deadline, a pass score and a dispute window.</p></div>
+        <div class="step"><span class="step-n">2</span><h3>Submit evidence</h3><p>The claimant submits one public URL — a repo, demo, report — that should prove the work is done.</p></div>
+        <div class="step"><span class="step-n">3</span><h3>Validators grade</h3><p>Every validator re-fetches the evidence and re-grades each criterion. The leader's grade stands only if the payout band matches, scores are within ±15, and ≥80% of verdicts agree.</p></div>
+        <div class="step"><span class="step-n">4</span><h3>Dispute, then payout</h3><p>Either party can dispute once with counter-evidence, forcing a re-grade that sees both pages. After the window: ≥ pass score pays 100%, within 20 below pays 50%, otherwise full refund.</p></div>
+      </div>
+    </section>
+
+    <section class="panel" id="explorer">
+      <div class="panel-head">
+        <h2>Live contract state</h2>
+        <span class="live-dot" id="liveDot" title="RPC status"></span>
+      </div>
+      <p class="muted">Read directly from Studio testnet via genlayer-js <code>readContract</code> — no wallet needed.</p>
+      <form id="lookupForm" class="lookup">
+        <label>Milestone ID
+          <input id="lookupId" type="number" min="0" step="1" value="0" required />
+        </label>
+        <button class="btn btn-primary" type="submit">Fetch milestone</button>
+        <button class="btn btn-ghost" type="button" id="refreshCount">Refresh count</button>
+      </form>
+      <div id="milestoneOut" class="milestone-out muted">Milestone count loads above. Fetch an ID to inspect it here.</div>
+    </section>
+
+    <section class="panel" id="actions">
+      <h2>Interact</h2>
+      <p class="muted" id="walletStatus">Connect a browser wallet to send transactions on Studio testnet (chain 61999). Reads above work without one.</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="create">Create</button>
+        <button class="tab" data-tab="evidence">Evidence</button>
+        <button class="tab" data-tab="evaluate">Evaluate</button>
+        <button class="tab" data-tab="dispute">Dispute</button>
+        <button class="tab" data-tab="finalize">Finalize</button>
+      </div>
+
+      <form class="tabpane active" id="pane-create">
+        <div class="grid">
+          <label>Claimant address<input name="claimant" placeholder="0x…" required pattern="0x[0-9a-fA-F]{40}" /></label>
+          <label>Amount (GEN, testnet)<input name="amount" type="number" min="0" step="any" value="1" required /></label>
+          <label class="wide">Title<input name="title" maxlength="120" placeholder="Ship the landing page" required /></label>
+          <label class="wide">Acceptance criteria — one per line, 1–10
+            <textarea name="criteria" rows="4" required placeholder="Repo is public&#10;README documents setup&#10;Demo URL loads"></textarea>
+          </label>
+          <label>Evidence deadline<input name="deadline" type="datetime-local" required /></label>
+          <label>Dispute window (hours)<input name="disputeHours" type="number" min="1" max="720" value="24" required /></label>
+          <label>Pass score (1–100)<input name="passScore" type="number" min="1" max="100" value="70" required /></label>
+        </div>
+        <button class="btn btn-primary" type="submit">Lock GEN + create milestone</button>
+      </form>
+
+      <form class="tabpane" id="pane-evidence">
+        <div class="grid">
+          <label>Milestone ID<input name="id" type="number" min="0" step="1" required /></label>
+          <label class="wide">Evidence URL<input name="url" type="url" placeholder="https://…" required /></label>
+        </div>
+        <button class="btn btn-primary" type="submit">Submit evidence (claimant only)</button>
+      </form>
+
+      <form class="tabpane" id="pane-evaluate">
+        <p class="muted">Anyone can trigger grading. Validators fetch the evidence and reach consensus on the grade — this can take a while.</p>
+        <div class="grid"><label>Milestone ID<input name="id" type="number" min="0" step="1" required /></label></div>
+        <button class="btn btn-primary" type="submit">Evaluate with validator consensus</button>
+      </form>
+
+      <form class="tabpane" id="pane-dispute">
+        <div class="grid">
+          <label>Milestone ID<input name="id" type="number" min="0" step="1" required /></label>
+          <label class="wide">Counter-evidence URL<input name="url" type="url" placeholder="https://…" required /></label>
+        </div>
+        <button class="btn btn-primary" type="submit">Dispute once (funder or claimant)</button>
+      </form>
+
+      <form class="tabpane" id="pane-finalize">
+        <p class="muted">After the dispute window closes, finalize pays out by score band: 100% / 50% / refund.</p>
+        <div class="grid"><label>Milestone ID<input name="id" type="number" min="0" step="1" required /></label></div>
+        <button class="btn btn-primary" type="submit">Finalize payout</button>
+      </form>
+
+      <div id="txOut" class="tx-out" aria-live="polite"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Why GenLayer is central</h2>
+      <ul class="why">
+        <li><strong>Deterministic where it should be:</strong> checklist, deadlines, dispute window, payout bands and the state machine are plain contract logic.</li>
+        <li><strong>Consensus where it's subjective:</strong> only “does this live evidence satisfy each written criterion?” goes through nondet consensus, with a custom leader/validator pair — every validator re-fetches and re-grades independently.</li>
+        <li><strong>Injection-resistant:</strong> fetched pages are wrapped as untrusted data; instructions inside evidence are ignored, not followed.</li>
+        <li><strong>No hasty drains:</strong> funds move only in <code>finalize</code>, after the dispute window, so one bad grade can't empty the escrow.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    MilestoneEscrow · Studio testnet only · Contract
+    <a href="https://explorer-studio.genlayer.com/address/0xc7E39D7Ac6C70330Dfa1be446F9B6DEFDB68b497" target="_blank" rel="noreferrer">0xc7E39D7Ac6C70330Dfa1be446F9B6DEFDB68b497</a>
+    · <a href="https://github.com/xbit89/genlayer-milestone-escrow" target="_blank" rel="noreferrer">github.com/xbit89/genlayer-milestone-escrow</a>
+  </footer>
+
+</body>
+</html>
