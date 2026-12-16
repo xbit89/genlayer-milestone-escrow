@@ -1,6 +1,10 @@
 # MilestoneEscrow — GenLayer Intelligent Contract
 
-**Author:** xbit89 (Brooklyn Faruk) · **Category:** Builder → Intelligent Contracts
+**Live app:** https://xbit89.github.io/genlayer-milestone-escrow/
+**Contract (Studio testnet):** `0xc7E39D7Ac6C70330Dfa1be446F9B6DEFDB68b497`
+([explorer](https://explorer-studio.genlayer.com/address/0xc7E39D7Ac6C70330Dfa1be446F9B6DEFDB68b497))
+
+**Author:** xbit89 (Brooklyn Faruk) · **Category:** Builder → Intelligent Contracts / Projects
 **File:** `milestone_escrow.py` (single-file contract, pinned runner
 `py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6`)
 
